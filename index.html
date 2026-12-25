@@ -38,7 +38,7 @@ function musicStep(){if(!soundOn||!ctx)return;const now=ctx.currentTime,n=noteIn
  if(n%2===0)playNote(melody[n]*2,.38,now+.08,.018,"sine");noteIndex++;musicTimer=setTimeout(musicStep,520)}
 async function startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Web Audio unavailable");
  ctx=ctx||new AC();if(ctx.state==="suspended")await ctx.resume();if(!masterGain){masterGain=ctx.createGain();masterGain.gain.value=.72;masterGain.connect(ctx.destination)}
- if(!soundOn){soundOn=true;noteIndex=0;musicStep()}$("sound").textContent="♫ MUSIC: ON";
+ if(masterGain)masterGain.gain.setTargetAtTime(.72,ctx.currentTime,.12);if(!soundOn){soundOn=true;noteIndex=0;musicStep()}$("sound").textContent="♫ MUSIC: ON";
  }catch(err){soundOn=false;$("sound").textContent="♫ AUDIO UNAVAILABLE"}}
 function stopMusic(){soundOn=false;clearTimeout(musicTimer);$("sound").textContent="♫ MUSIC: OFF";if(masterGain&&ctx)masterGain.gain.setTargetAtTime(.0001,ctx.currentTime,.08)}
 $("sound").onclick=()=>{if(soundOn)stopMusic();else startMusic()};
